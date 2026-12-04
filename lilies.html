@@ -1,21 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lily Point-Lines</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d13">
+<title>Gece Buketi</title>
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  html,body{margin:0;height:100%;background:#100d13;color:#f3e6f0;overflow:hidden}
+  canvas,.still{position:fixed;inset:0;width:100%;height:100%;display:block}
+  canvas{touch-action:none}
+  .still{object-fit:contain;max-width:80%;max-height:74%;margin:auto;pointer-events:none}
+  [hidden]{display:none!important}
+  .controls{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+  .hint{margin:0;color:#dbc8d9;font:italic .94rem Georgia,serif}
+  .touch-hint{display:none}
+  button{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #6e566b;border-radius:99px;background:#201822;color:inherit;font:1rem Georgia,serif;cursor:pointer}
+  button svg{width:14px;height:14px;fill:currentColor}
+  button:focus-visible,summary:focus-visible,.choice input:focus-visible+span{outline:2px solid #ead1fa;outline-offset:3px}
+  button:active{background:#382639}
+  .scene-bar{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto max(16px,env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+  .scene-name{margin:0;padding-top:2px;font:1.25rem Georgia,serif}
+  .scene-name span{display:block;margin-bottom:4px;color:#c5a9bf;font-size:.64rem;letter-spacing:.19em;text-transform:uppercase}
+  .settings{position:relative;pointer-events:auto;font:1rem Georgia,serif}
+  .settings summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border:1px solid #6e566b;border-radius:99px;background:#201822;cursor:pointer;list-style:none}
+  .settings summary::-webkit-details-marker{display:none}
+  .settings summary svg{width:16px;height:16px}
+  .settings[open] summary{background:#382639}
+  .settings fieldset{box-sizing:border-box;position:absolute;top:calc(100% + 8px);right:0;width:min(244px,calc(100vw - 40px));max-height:calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;margin:0;padding:14px;border:1px solid #6e566b;border-radius:16px;background:#201822;box-shadow:0 12px 36px #100d13aa}
+  .settings legend{float:left;width:100%;padding:0 0 8px;color:#dbc8d9;font-size:.82rem}
+  .choice{position:relative;display:block}
+  .choice input{position:absolute;width:1px;height:1px;opacity:0}
+  .choice span{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+  .choice span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--flower-color)}
+  .choice span:hover,.choice input:checked+span{background:#382639}
+  .choice input:checked+span{border-color:#977391}
+  @media (any-pointer:coarse){.desktop-hint{display:none}.touch-hint{display:inline}}
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
+<canvas id="gl" role="img" aria-label="Zambak animasyonu" hidden></canvas>
+<svg class="still" id="still" viewBox="0 0 320 420" role="img" aria-label="Zambak çizimi">
+  <defs>
+    <path id="lily-petal" d="M0 0Q-30-33 0-75Q30-33 0 0" fill="#d8819f" stroke="#f6b6c9" stroke-width="1" />
+    <ellipse id="daisy-petal" cy="-25" rx="7" ry="19" fill="#fff1d9" />
+    <g id="daisy-bloom"><use href="#daisy-petal"/><use href="#daisy-petal" transform="rotate(36)"/><use href="#daisy-petal" transform="rotate(72)"/><use href="#daisy-petal" transform="rotate(108)"/><use href="#daisy-petal" transform="rotate(144)"/><use href="#daisy-petal" transform="rotate(180)"/><use href="#daisy-petal" transform="rotate(216)"/><use href="#daisy-petal" transform="rotate(252)"/><use href="#daisy-petal" transform="rotate(288)"/><use href="#daisy-petal" transform="rotate(324)"/><circle r="13" fill="#e6ad54"/></g>
+    <g id="lavender-tier" fill="#b791dc"><ellipse cx="-6" rx="4" ry="8" transform="rotate(-27)"/><ellipse cx="6" rx="4" ry="8" transform="rotate(27)"/></g>
+    <g id="lavender-sprig">
+      <path d="M0 0Q-9-117 0-252M-1-77Q-41-100-39-134Q-13-114-1-77M-4-133Q27-148 32-177Q3-164-4-133" fill="none" stroke="#789167" stroke-width="3" stroke-linecap="round" />
+      <use href="#lavender-tier" y="-181"/><use href="#lavender-tier" y="-195"/><use href="#lavender-tier" y="-210"/><use href="#lavender-tier" y="-225"/><use href="#lavender-tier" y="-239" transform="scale(.8 1)"/><use href="#lavender-tier" y="-252" transform="scale(.65 1)"/>
+    </g>
+  </defs>
+  <g id="still-lily">
+  <g fill="none" stroke="#789167" stroke-width="3" stroke-linecap="round">
+    <path d="M160 386Q155 236 129 175M160 386Q229 314 233 246" />
+    <path d="M145 324Q92 304 85 263Q129 273 145 324M176 345Q212 293 251 301Q228 333 176 345" fill="#40573d" />
+  </g>
+  <g transform="translate(128 174) rotate(-17)"><use href="#lily-petal"/><use href="#lily-petal" transform="rotate(60)"/><use href="#lily-petal" transform="rotate(120)"/><use href="#lily-petal" transform="rotate(180)"/><use href="#lily-petal" transform="rotate(240)"/><use href="#lily-petal" transform="rotate(300)"/><circle r="8" fill="#f9cf75"/></g>
+  <g transform="translate(232 247) rotate(7) scale(.72)"><use href="#lily-petal"/><use href="#lily-petal" transform="rotate(60)"/><use href="#lily-petal" transform="rotate(120)"/><use href="#lily-petal" transform="rotate(180)"/><use href="#lily-petal" transform="rotate(240)"/><use href="#lily-petal" transform="rotate(300)"/><circle r="8" fill="#f9cf75"/></g>
+  </g>
+  <g id="still-lavender" hidden>
+    <use href="#lavender-sprig" transform="translate(158 355) rotate(-34) scale(.8)"/>
+    <use href="#lavender-sprig" transform="translate(158 355) rotate(-23) scale(.99)"/>
+    <use href="#lavender-sprig" transform="translate(159 355) rotate(-14) scale(.89)"/>
+    <use href="#lavender-sprig" transform="translate(160 355) rotate(-3) scale(1.13)"/>
+    <use href="#lavender-sprig" transform="translate(161 355) rotate(9) scale(.95)"/>
+    <use href="#lavender-sprig" transform="translate(162 355) rotate(19) scale(1.03)"/>
+    <use href="#lavender-sprig" transform="translate(163 355) rotate(33) scale(.82)"/>
+  </g>
+  <g id="still-daisy" hidden>
+    <path d="M158 368Q137 239 58 142M158 368Q150 221 119 81M158 368Q166 211 197 75M158 368Q182 227 260 148M158 368Q148 258 118 207M158 368Q171 269 198 207" fill="none" stroke="#789167" stroke-width="3" stroke-linecap="round"/>
+    <path d="M153 319Q92 303 78 259Q126 272 153 319M167 301Q192 251 236 246Q215 281 167 301" fill="#40573d" stroke="#789167" stroke-width="2"/>
+    <use href="#daisy-bloom" transform="translate(58 142) rotate(-11) scale(.78)"/>
+    <use href="#daisy-bloom" transform="translate(119 81) rotate(8) scale(.82)"/>
+    <use href="#daisy-bloom" transform="translate(197 75) rotate(20) scale(.76)"/>
+    <use href="#daisy-bloom" transform="translate(260 148) rotate(3) scale(.84)"/>
+    <use href="#daisy-bloom" transform="translate(118 207) rotate(17) scale(.9)"/>
+    <use href="#daisy-bloom" transform="translate(198 207) rotate(-4) scale(.83)"/>
+  </g>
+</svg>
+<header class="scene-bar" id="scene-bar" hidden>
+  <p class="scene-name"><span>Gece Buketi</span><strong id="flower-name" aria-live="polite">Zambak</strong></p>
+  <details class="settings" id="settings">
+    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="#201822"/><circle cx="16" cy="12" r="2" fill="#201822"/><circle cx="10" cy="18" r="2" fill="#201822"/></svg>Ayarlar</summary>
+    <fieldset>
+      <legend>Görüntülenecek çiçek</legend>
+      <label class="choice" style="--flower-color:#e799b5"><input type="radio" name="flower" value="lily" checked><span>Zambak</span></label>
+      <label class="choice" style="--flower-color:#b791dc"><input type="radio" name="flower" value="lavender"><span>Lavanta</span></label>
+      <label class="choice" style="--flower-color:#f3d292"><input type="radio" name="flower" value="daisy"><span>Papatya</span></label>
+    </fieldset>
+  </details>
+</header>
+<div class="controls" id="controls" hidden>
+  <p class="hint"><span class="touch-hint">Döndürmek için sürükle</span><span class="desktop-hint">Döndürmek için fareyi hareket ettir</span></p>
+  <button id="motion" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="motion-icon"/></svg><span id="motion-label"></span></button>
+</div>
 <script>
 
-const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+const controls = document.getElementById('controls');
+const still = document.getElementById('still');
+const settings = document.getElementById('settings');
+const choices = [...settings.querySelectorAll('input[name="flower"]')];
+let renderFlower;
+
+function showStill() {
+  renderFlower = undefined;
+  cv.hidden = true;
+  controls.hidden = true;
+  still.removeAttribute('hidden');
+}
+
+function selectFlower(choice) {
+  const name = choice.labels[0].textContent.trim();
+  document.getElementById('flower-name').textContent = name;
+  cv.setAttribute('aria-label', `${name} animasyonu`);
+  still.setAttribute('aria-label', `${name} çizimi`);
+  for (const option of choices) {
+    document.getElementById(`still-${option.value}`).toggleAttribute('hidden', option !== choice);
+  }
+  try {
+    renderFlower?.(choice.value);
+  } catch {
+    showStill();
+  }
+}
+
+settings.addEventListener('change', event => selectFlower(event.target));
+settings.addEventListener('click', event => {
+  if (event.detail > 0 && choices.includes(event.target)) settings.open = false;
+});
+document.addEventListener('pointerdown', event => {
+  if (settings.open && !settings.contains(event.target)) settings.open = false;
+});
+settings.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !settings.open) return;
+  settings.open = false;
+  settings.querySelector('summary').focus();
+});
+document.getElementById('scene-bar').hidden = false;
+
+function startGarden(gl) {
+const TAU = Math.PI * 2;
+const touch = matchMedia('(any-pointer: coarse)').matches;
+const compact = touch || Math.min(innerWidth, innerHeight) < 600;
+const detail = compact ? 0.45 : 1;
+const count = amount => Math.ceil(amount * detail);
 
 let _s = 20261110;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -79,9 +208,9 @@ const C = {
 function addPetal(fr, o, mode, nPts, nHair) {
   const S = petalSurface(o);
   const spots = [];
-  if (mode !== 'leaf') for (let i = 0; i < (mode === 'lily' ? 110 : 40); i++)
+  if (mode === 'lily' || mode === 'wilt') for (let i = 0; i < (mode === 'lily' ? 110 : 40); i++)
     spots.push([0.07 + 0.62 * Math.pow(rand(), 1.25), rnd(-0.8, 0.8), rnd(0.004, 0.011) * o.L]);
-  for (let i = 0; i < nPts; i++) {
+  for (let i = 0; i < count(nPts); i++) {
     const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
     const P = S.pos(u, v), e = 0.004;
     const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
@@ -93,6 +222,8 @@ function addPetal(fr, o, mode, nPts, nHair) {
     let c;
     if (mode === 'leaf') {
       c = mix3(C.leafD, C.leafL, 0.25 + 0.5 * rand() * u); if (av < 0.06) c = mix3(c, C.leafL, 0.6);
+    } else if (mode === 'daisy') {
+      c = mix3([0.71, 0.57, 0.61], [1, 0.97, 0.85], smooth(0.05, 0.56, u));
     } else if (mode === 'wilt') {
       c = mix3(C.wiltY, C.wiltP, smooth(0.25, 0.9, av) * 0.8 + 0.15 * Math.sin(u * 9 + v * 3));
       c = mix3(c, C.pale, smooth(0.86, 1, av) * 0.8);
@@ -106,7 +237,7 @@ function addPetal(fr, o, mode, nPts, nHair) {
       c = mix3(C.backPink, C.backGreen, (1 - smooth(0.0, 0.35, av)) * 0.75);
       c = mix3(c, C.pale, smooth(0.8, 1, av) * 0.7);
     }
-    if (mode !== 'leaf' && (front || mode === 'wilt')) {
+    if (spots.length && (front || mode === 'wilt')) {
       const w = S.width(u);
       for (let s = 0; s < spots.length; s++) {
         const sp = spots[s], du = (u - sp[0]) * o.L, dv = (v - sp[1]) * w;
@@ -120,7 +251,7 @@ function addPetal(fr, o, mode, nPts, nHair) {
     put(PTS, W, c, [0, 0, 0], rand(), 0);
     if (i % 14 === 0) surfSamples.push(W);
   }
-  for (let i = 0; i < nHair; i++) {
+  for (let i = 0; i < count(nHair); i++) {
     const u = 0.06 + 0.94 * Math.pow(rand(), 0.8), v = rand() < 0.5 ? -1 : 1;
     const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.03 * rnd(-1, 2)), v * 1.3);
     let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
@@ -152,7 +283,7 @@ function addStamens(fr, L) {
     const len = L * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
     const ca = Math.cos(a), sa = Math.sin(a);
     const at = t => { const r = spread * len * t * t, z = len * t * (1 - 0.15 * t); return [ca * r, sa * r, z]; };
-    for (let k = 0; k < 520; k++) {
+    for (let k = 0; k < count(520); k++) {
       const t = rand(), p = at(t), j = 0.007 * L;
       const c = pist ? [0.72, 0.8, 0.42] : mix3([0.80, 0.86, 0.36], [0.97, 0.80, 0.2], t);
       const sh = rnd(0.7, 1.15);
@@ -180,14 +311,14 @@ function addLily(center, axis, L, opts = {}) {
   if (!droop) addStamens(fr, L);
 }
 
-function addLeaf(origin, axis, az, L) {
+function addLeaf(origin, axis, az, L, samples = 6500) {
   const fr = frame(origin, axis);
-  addPetal(fr, { L, W: L * 0.13, az, phi0: rnd(0.9, 1.3), a1: rnd(0.2, 0.6), a2: rnd(0, 0.5), tw: rnd(-.5, .5), bend: rnd(-.1, .1), k: 0.5, ruf: 0.05, fr: 9, ph: rnd(0, TAU) }, 'leaf', 6500, 160);
+  addPetal(fr, { L, W: L * 0.13, az, phi0: rnd(0.9, 1.3), a1: rnd(0.2, 0.6), a2: rnd(0, 0.5), tw: rnd(-.5, .5), bend: rnd(-.1, .1), k: 0.5, ruf: 0.05, fr: 9, ph: rnd(0, TAU) }, 'leaf', samples, 160);
 }
 
 function addBud(center, axis, L) {
   const fr = frame(center, axis);
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < count(9000); i++) {
     const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
     const rad = 0.17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.8) * (1 + 0.1 * rib);
     const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
@@ -204,8 +335,8 @@ function addBud(center, axis, L) {
   }
 }
 
-function addStem(a, ctrl, b, rad) {
-  for (let i = 0; i < 4200; i++) {
+function addStem(a, ctrl, b, rad, samples = 4200) {
+  for (let i = 0; i < count(samples); i++) {
     const t = rand(), m = 1 - t, th = rnd(0, TAU);
     const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
     const n = [Math.cos(th), 0, Math.sin(th)];
@@ -216,7 +347,87 @@ function addStem(a, ctrl, b, rad) {
   }
 }
 
-function buildScene() {
+function addLavenderSprig(root, start, axis, length) {
+  const sprig = frame(start, axis);
+  const bend = [(root[0] + start[0]) * 0.38, start[1] - 1.03, start[2]];
+  const tip = sprig.pt([0, 0, length * 1.23]);
+  addStem(root, bend, start, 0.019, 2200);
+  addStem(start, sprig.pt([0, 0, length * 0.61]), tip, 0.012, 750);
+  const leafBase = [0, 1, 2].map(index => 0.36 * root[index] + 0.48 * bend[index] + 0.16 * start[index]);
+  addLeaf(leafBase, axis, start[0] < 0 ? Math.PI : 0, 0.65 * length, 2400);
+
+  for (let tier = 0; tier < 8; tier++) {
+    const taper = 1 - tier * 0.078;
+    for (let cluster = 0; cluster < 5; cluster++) {
+      const az = cluster * TAU / 5 + tier * 0.78;
+      const radial = [Math.cos(az), Math.sin(az)];
+      const origin = sprig.pt([radial[0] * 0.085 * taper, radial[1] * 0.085 * taper, length * (0.13 + tier * 0.146)]);
+      const bud = frame(origin, sprig.dir([radial[0] * 0.63, radial[1] * 0.63, 0.78]));
+      for (let sample = 0; sample < count(135); sample++) {
+        const rise = rand(), spin = rnd(0, TAU);
+        const radius = Math.sin(Math.PI * rise) * taper * 0.058;
+        const point = bud.pt([Math.cos(spin) * radius, Math.sin(spin) * radius, rise * 0.15 * taper]);
+        const shade = clamp(0.13 + rise * 0.48 + Math.sin(spin) * 0.18 + rnd(0, 0.24));
+        const color = mix3([0.28, 0.15, 0.48], [0.86, 0.68, 1], shade);
+        put(PTS, point, color, [0, 0, 0], rand(), 0);
+        if (sample % 11 === 0) surfSamples.push(point);
+      }
+    }
+  }
+}
+
+function buildLavender() {
+  const root = [0.04, -2.18, -0.14];
+  const sprigs = [
+    [[-1.06, 0.17, 0.02], [-0.26, 0.96, 0.06], 0.73],
+    [[-0.78, 0.77, -0.25], [-0.15, 0.98, -0.1], 0.91],
+    [[-0.46, 0.42, 0.19], [-0.09, 0.99, 0.01], 0.81],
+    [[-0.08, 0.95, -0.01], [-0.03, 0.99, 0.04], 1],
+    [[0.36, 0.53, 0.24], [0.09, 0.99, 0.06], 0.84],
+    [[0.67, 0.81, -0.21], [0.18, 0.98, -0.1], 0.94],
+    [[1.02, 0.22, 0.03], [0.26, 0.97, 0.05], 0.76],
+  ];
+  for (const [start, axis, length] of sprigs) addLavenderSprig(root, start, axis, length);
+}
+
+function addDaisy(center, axis, size) {
+  const bloom = frame(center, axis);
+  const phase = rnd(0, TAU);
+  for (let petal = 0; petal < 15; petal++) {
+    addPetal(bloom, {
+      L: size * rnd(0.89, 1.03), W: size * rnd(0.092, 0.113), az: phase + petal * TAU / 15 + rnd(-0.025, 0.025),
+      phi0: 1.42, a1: 0.37, a2: 0.21, tw: rnd(-0.25, 0.25), bend: 0.035, k: 0.34, ruf: 0.09, fr: 12, ph: petal,
+    }, 'daisy', 560, 22);
+  }
+  const disk = 0.235 * size;
+  for (let sample = 0; sample < count(980); sample++) {
+    const radius = Math.sqrt(rand()) * disk, az = rnd(0, TAU);
+    const lift = size * (0.06 + 0.095 * (1 - (radius / disk) ** 2));
+    const color = mix3([0.72, 0.32, 0.06], [1, 0.91, 0.42], rnd(0.2, 1));
+    put(PTS, bloom.pt([radius * Math.cos(az), radius * Math.sin(az), lift + rnd(0, 0.016)]), color, [0, 0, 0], rand(), 0);
+  }
+}
+
+function buildDaisy() {
+  const root = [-0.05, -2.2, -0.25];
+  const blooms = [
+    [[-1.01, 0.86, -0.18], [-0.31, 0.15, 1], 0.48],
+    [[-0.43, 1.63, -0.21], [-0.16, 0.29, 1], 0.51],
+    [[0.48, 1.57, -0.29], [0.19, 0.21, 1], 0.47],
+    [[1.02, 0.81, -0.12], [0.28, 0.13, 1], 0.51],
+    [[-0.43, 0.13, 0.23], [-0.11, -0.02, 1], 0.53],
+    [[0.46, 0.17, 0.22], [0.18, 0.04, 1], 0.49],
+  ];
+  for (const [center, axis, size] of blooms) {
+    addStem(root, [center[0] * 0.42, -0.82, center[2] - 0.15], center, 0.019, 2200);
+    addDaisy(center, axis, size);
+  }
+  addLeaf([-0.38, -1.05, -0.28], [-0.1, 0.85, 0.41], Math.PI, 0.82);
+  addLeaf([0.35, -1.06, -0.24], [0.21, 0.88, 0.33], 0.09, 0.88);
+  addLeaf([0.1, -1.41, -0.07], [0.17, 0.89, 0.41], 0.89, 0.62, 3200);
+}
+
+function buildLilies() {
   const root = [0.12, -2.5, -0.35];
   const F = [
     { c: [-0.52, 0.80, 0.00], a: [-0.72, 0.28, 0.63], L: 1.15 },
@@ -237,11 +448,19 @@ function buildScene() {
   addBud(bud.c, bud.a, bud.L);
   addLily(wilt.c, wilt.a, wilt.L, { wilt: true, n: 9000 });
   for (const f of F) addLily(f.c, f.a, f.L);
+}
 
+const scenes = {
+  lily: { build: buildLilies, lines: 6000, width: 2.55 },
+  lavender: { build: buildLavender, lines: 960, width: 3.45 },
+  daisy: { build: buildDaisy, lines: 900, width: 3.15 },
+};
+
+function addConnections(total) {
   const bins = new Map(), bh = 0.022;
   surfSamples.forEach((p, i) => { const k = Math.floor(p[1] / bh); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(i); });
   let made = 0, guard = 0;
-  while (made < 6000 && guard++ < 200000) {
+  while (made < total && guard++ < total * 34) {
     const a = surfSamples[rand() * surfSamples.length | 0];
     const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1); if (!row) continue;
     const b = surfSamples[row[rand() * row.length | 0]], dx = Math.abs(a[0] - b[0]);
@@ -253,7 +472,6 @@ function buildScene() {
     made++;
   }
 }
-buildScene();
 
 const VS = `
 attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
@@ -284,12 +502,33 @@ const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor 
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-gl.linkProgram(prog); gl.useProgram(prog);
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
 const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
 const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
 
-function buf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 11 }; }
-const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
+const B = Object.fromEntries(['pts', 'hair', 'conn'].map(key => [key, { b: gl.createBuffer(), n: 0 }]));
+let scene;
+
+function upload(buffer, vertices) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer.b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  buffer.n = vertices.length / 11;
+}
+
+function switchScene(flower) {
+  if (scene === scenes[flower]) return;
+  scene = scenes[flower];
+  _s = 20261110;
+  scene.build();
+  addConnections(count(scene.lines));
+  upload(B.pts, PTS); upload(B.hair, HAIR); upload(B.conn, CONN);
+  PTS.length = HAIR.length = CONN.length = surfSamples.length = 0;
+  rotation.x = rotation.y = rotation.targetX = rotation.targetY = 0;
+  last = null;
+  requestDraw();
+}
 function bind(o) {
   gl.bindBuffer(gl.ARRAY_BUFFER, o.b); const S = 44;
   gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
@@ -298,35 +537,83 @@ function bind(o) {
   gl.enableVertexAttribArray(loc.aSF); gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
 }
 
-let W, H, DPR;
-function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR;
-  gl.viewport(0, 0, cv.width, cv.height);
-}
-addEventListener('resize', resize); resize();
+const motion = document.getElementById('motion');
+const motionLabel = document.getElementById('motion-label');
+const motionIcon = document.getElementById('motion-icon');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const rotation = { x: 0, y: 0, targetX: 0, targetY: 0 };
+let width, height, drag, frameId = null, time = 0, last = null;
+let paused = reducedMotion.matches;
 
-const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
-let paused = false, t = 0, last = performance.now();
-addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault(); } });
+function requestDraw() {
+  if (frameId === null) frameId = requestAnimationFrame(frameLoop);
+}
+
+function resize() {
+  const scale = Math.min(devicePixelRatio || 1, compact ? 1.5 : 2);
+  width = Math.max(1, cv.clientWidth); height = Math.max(1, cv.clientHeight);
+  cv.width = Math.round(width * scale); cv.height = Math.round(height * scale);
+  gl.viewport(0, 0, cv.width, cv.height);
+  requestDraw();
+}
+
+cv.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' || drag) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  cv.setPointerCapture(event.pointerId);
+});
+cv.addEventListener('pointermove', event => {
+  if (event.pointerType === 'mouse' && !drag) {
+    rotation.targetX = event.clientX / width * 2 - 1;
+    rotation.targetY = event.clientY / height * 2 - 1;
+  } else if (drag?.id === event.pointerId) {
+    rotation.targetX = clamp(rotation.targetX + (event.clientX - drag.x) * 3.8 / width, -1.5, 1.5);
+    rotation.targetY = clamp(rotation.targetY + (event.clientY - drag.y) * 3.8 / height, -1.5, 1.5);
+    drag.x = event.clientX; drag.y = event.clientY;
+  } else return;
+  requestDraw();
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  cv.addEventListener(type, event => { if (drag?.id === event.pointerId) drag = null; });
+}
+
+function setPaused(value) {
+  paused = value;
+  last = null;
+  motionLabel.textContent = paused ? 'Devam et' : 'Duraklat';
+  motionIcon.setAttribute('d', paused ? 'M5 2.5v11L13 8z' : 'M4 3h3v10H4zm5 0h3v10H9z');
+  requestDraw();
+}
+motion.addEventListener('click', () => setPaused(!paused));
+reducedMotion.addEventListener('change', event => setPaused(event.matches));
+addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.target !== document.body || cv.hidden) return;
+  event.preventDefault();
+  if (!event.repeat) setPaused(!paused);
+});
 
 function frameLoop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) t += dt;
-  mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
-  const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.28, ax = Math.sin(t * 0.17 + 1) * 0.04 + mouse.y * 0.16;
+  frameId = null;
+  if (cv.hidden || !scene) return;
+  if (!paused && last !== null) time += Math.min(0.05, (now - last) / 1000);
+  last = now;
+  rotation.x += (rotation.targetX - rotation.x) * (paused ? 1 : 0.12);
+  rotation.y += (rotation.targetY - rotation.y) * (paused ? 1 : 0.12);
+  const ay = Math.sin(time * 0.23) * 0.10 + rotation.x * 0.28;
+  const ax = Math.sin(time * 0.17 + 1) * 0.04 + rotation.y * 0.16;
   const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
   // R = Rx * Ry  (column-major)
   const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
   const asp = cv.width / cv.height;
   gl.depthMask(true);   // must be on, or the depth buffer is never cleared
-  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(0.063, 0.051, 0.075, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.uniformMatrix3fv(U.uR, false, R);
-  gl.uniform1f(U.uT, t); gl.uniform1f(U.uAsp, asp);
-  gl.uniform1f(U.uF, Math.min(6 / 2.0, 6 * asp / 1.8));
-  gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5));
-  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+  gl.uniform1f(U.uT, time); gl.uniform1f(U.uAsp, asp);
+  const verticalRoom = clamp(1 - 128 / height, 0.5, 0.88);
+  gl.uniform1f(U.uF, Math.min(2.45 * verticalRoom, scene.width * asp));
+  gl.uniform1f(U.uPs, Math.max(compact ? 1.35 : 1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5));
+  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(time * 0.55));
 
   gl.disable(gl.BLEND); gl.depthMask(true);
   gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
@@ -337,9 +624,26 @@ function frameLoop(now) {
   bind(B.conn); gl.drawArrays(gl.LINES, 0, B.conn.n);
   gl.uniform1f(U.uAlpha, 0.7); gl.uniform1f(U.uBias, 0.004);
   bind(B.hair); gl.drawArrays(gl.LINES, 0, B.hair.n);
-  requestAnimationFrame(frameLoop);
+  if (!paused) requestDraw();
 }
-requestAnimationFrame(frameLoop);
+
+cv.addEventListener('webglcontextlost', showStill);
+cv.hidden = false;
+controls.hidden = false;
+still.setAttribute('hidden', '');
+addEventListener('resize', resize);
+resize();
+setPaused(paused);
+return switchScene;
+}
+
+try {
+  const gl = cv.getContext('webgl', { antialias: true, alpha: false });
+  if (gl) renderFlower = startGarden(gl);
+} catch {
+  showStill();
+}
+selectFlower(choices.find(choice => choice.checked) ?? choices[0]);
 </script>
 </body>
 </html>
