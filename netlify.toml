@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+
+# Sitede index.html olmadığı için ana sayfa (/) 404 veriyordu.
+# Ana sayfada lilies.html içeriğini göster.
+[[redirects]]
+  from = "/"
+  to = "/lilies.html"
+  status = 200
